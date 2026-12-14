@@ -1,0 +1,2 @@
+{"name":"magnate-mind","version":"1.0.0","private":true,"description":"Magnate Mind: business simulator and brain trainer. Owned by Peter Mbugua Nyutu.","author":"Peter Mbugua Nyutu","license":"UNLICENSED",
+"dependencies":{"@capacitor/android":"^6.2.0","@capacitor/core":"^6.2.0"},"devDependencies":{"@capacitor/assets":"^3.0.5","@capacitor/cli":"^6.2.0"}}

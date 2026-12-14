@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magnate Mind — Business Simulator &amp; Trainer</title>
+<meta name="claude:search" content="Magnate Mind is a mobile idle-tycoon game and brain trainer. You build a business empire up to trillions, practise calculated risk in a deal room, play through the decisions of famous founders, drill big-number fluency, run a startup simulation, and plan and score your day with a time-management coach. Similar to AdVenture Capitalist mixed with a finance and productivity trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<meta name="author" content="Peter Mbugua Nyutu">
+<meta name="copyright" content="© 2026 Peter Mbugua Nyutu">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#1a2540;--line:#26335a;--tx:#e8edf8;--mu:#8fa0c4;--gold:#f5c451;--grn:#3ddc97;--red:#ff6b6b;--blu:#5aa9ff;--pur:#b794ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:sticky;top:0;z-index:20;background:linear-gradient(#0b1220,#0b1220ee);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+#top .r1{display:flex;justify-content:space-between;align-items:baseline}
+#cash{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:-.5px}
+#ips{color:var(--grn);font-weight:600;font-size:13px}
+#top .r2{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin-top:2px}
+#rank{cursor:pointer;color:var(--pur);font-weight:600}
+.bar{height:6px;background:#0a1020;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blu),var(--grn));width:0}
+main{padding:12px 12px 0;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d1527;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:8px 0 6px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:20px;font-weight:400}
+nav button.on{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:16px}
+h2{margin:6px 2px 10px;font-size:20px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.btn{background:var(--gold);color:#1b1600;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px}
+.btn.g{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.grn{background:var(--grn);color:#02281a}
+.btn.red{background:var(--red);color:#2b0505}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.35}
+.btn.full{width:100%}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--mu)}
+.chip.on{background:var(--gold);color:#1b1600;border-color:var(--gold);font-weight:700}
+.pos{color:var(--grn)}.neg{color:var(--red)}.gold{color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=text],input[type=number],textarea{width:100%;background:#0a1020;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+.biz{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
+.biz .ic{font-size:30px;text-align:center}
+.biz .nm{font-weight:700}
+.tap{width:100%;font-size:18px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#f5c451,#e49b1c);color:#241700;font-weight:800;border:0;box-shadow:0 4px 0 #8a5a08}
+.tap:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a08}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:11px;margin-top:8px;font-size:14px}
+.opt.ok{border-color:var(--grn);background:#0f2f25}.opt.no{border-color:var(--red);background:#341618}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#000d;border:1px solid var(--gold);color:var(--tx);padding:10px 14px;border-radius:12px;z-index:50;max-width:90%;text-align:center;font-size:14px}
+.modal{position:fixed;inset:0;background:#000b;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card2);border-radius:10px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:17px}.kpi span{font-size:11px;color:var(--mu)}
+.hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.hr{background:var(--card2);border:1px solid var(--line);border-radius:8px;text-align:center;padding:5px 0;font-size:11px;color:var(--mu);position:relative}
+.hr b{display:block;font-size:17px;font-weight:400;color:var(--tx)}
+.hr.now{outline:2px solid var(--gold)}
+.hr.dn{border-color:var(--grn);background:#0f2f25}
+.hr.dn::after{content:"✓";position:absolute;top:0;right:3px;color:var(--grn);font-size:11px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.tabs .chip{white-space:nowrap;padding:6px 12px;font-size:13px}
+.big{font-size:34px;font-weight:800;text-align:center}
+#own{text-align:center;color:var(--mu);font-size:12px;padding:18px 12px 6px}#own b{color:var(--gold)}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 35%,#1b2a52,#0b1220 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .lg{width:96px;height:96px;border-radius:24px;border:3px solid var(--gold);background:#131c30;color:var(--gold);font-size:56px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#splash h1{margin:18px 0 4px;font-size:30px;letter-spacing:.5px}
+#splash .by{color:var(--mu);font-size:13px;margin-top:26px}
+#splash .by b{display:block;color:var(--gold);font-size:19px;margin-top:4px}
+.pill{height:8px;border-radius:5px;background:#0a1020;overflow:hidden}.pill i{display:block;height:100%;background:var(--grn)}
+</style>
+<div id="top">
+  <div class="r1"><div id="cash">$0</div><div id="ips"></div></div>
+  <div class="r2"><span id="nw"></span><span id="rank" onclick="profile()"></span></div>
+  <div class="bar"><i id="xpbar"></i></div>
+</div>
+<main id="main"></main>
+<footer id="own">Magnate Mind · Owned by <b>Peter Mbugua Nyutu</b><br>© 2026 Peter Mbugua Nyutu. All rights reserved.</footer>
+<div id="splash" onclick="this.classList.add('hide')"><div class="lg">M</div><h1>Magnate Mind</h1><div class="mu">Build wealth. Train the mind. Master your time.</div><div class="by">Owned &amp; created by<b>Peter Mbugua Nyutu</b></div></div>
+<nav id="nav"></nav>
+
+<script>
+"use strict";
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUF=["","K","M","B","T","Qa","Qi","Sx"];
+function fmt(n){
+  if(!isFinite(n))return"∞";const neg=n<0;n=Math.abs(n);let s;
+  if(n<1000)s=n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0);
+  else{let i=Math.min(SUF.length-1,Math.floor(Math.log10(n)/3));let v=n/Math.pow(1000,i);
+    s=(v<10?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0))+SUF[i];}
+  return(neg?"-":"")+"$"+s;}
+const fnum=n=>Math.round(n).toLocaleString("en-US");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function toast(t,ms=2600){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms)}
+function modal(html){const m=document.createElement("div");m.className="modal";m.innerHTML="<div>"+html+"</div>";m.addEventListener("click",e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
+function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.remove())}
+
+/* ===================== data ===================== */
+const STREAMS={trade:["Trade & Retail","🛍️"],tech:["Tech & IP","💡"],real:["Real Assets","🏘️"],ind:["Industry & Energy","⚙️"],cap:["Capital & Dividends","💹"],glob:["Global Holdings","🌍"]};
+const BIZ=[
+ {id:"stall",n:"Street Stall",ic:"🍋",c:15,i:0.1,st:"trade"},
+ {id:"shop",n:"Online Store",ic:"🛒",c:150,i:1,st:"trade"},
+ {id:"soft",n:"Software Studio",ic:"💻",c:1500,i:8,st:"tech"},
+ {id:"re",n:"Real Estate Fund",ic:"🏢",c:20e3,i:47,st:"real"},
+ {id:"fac",n:"Manufacturing Plant",ic:"🏭",c:300e3,i:260,st:"ind"},
+ {id:"ip",n:"IP & Royalty Library",ic:"🎼",c:1.2e6,i:700,st:"tech"},
+ {id:"log",n:"Logistics Network",ic:"🚚",c:5e6,i:1400,st:"ind"},
+ {id:"plat",n:"Tech Platform",ic:"📱",c:80e6,i:7800,st:"tech"},
+ {id:"div",n:"Dividend Portfolio",ic:"💹",c:400e6,i:20e3,st:"cap"},
+ {id:"bank",n:"Bank & Insurance",ic:"🏦",c:1.4e9,i:44e3,st:"cap"},
+ {id:"farm",n:"Farmland & Resources",ic:"🌾",c:7e9,i:100e3,st:"real"},
+ {id:"en",n:"Energy Company",ic:"⚡",c:25e9,i:260e3,st:"ind"},
+ {id:"gth",n:"Global Trading House",ic:"🚢",c:90e9,i:500e3,st:"glob"},
+ {id:"retail",n:"Global Retail Group",ic:"🏬",c:150e9,i:1.2e6,st:"trade"},
+ {id:"glob",n:"Global Conglomerate",ic:"🌍",c:500e9,i:1.6e6,st:"glob"},
+ {id:"indm",n:"Industrial Megagroup",ic:"🏗️",c:1e12,i:5e6,st:"ind"},
+ {id:"mega",n:"Marketplace Empire",ic:"🛍️",c:1.5e12,i:7e6,st:"trade"},
+ {id:"land",n:"Sovereign Land & Property",ic:"🏝️",c:2e12,i:8e6,st:"real"},
+ {id:"space",n:"Space & AI Ventures",ic:"🚀",c:3e12,i:12e6,st:"tech"},
+ {id:"sov",n:"Sovereign Wealth Fund",ic:"👑",c:6e12,i:25e6,st:"cap"},
+ {id:"whc",n:"World Holding Company",ic:"🌐",c:8e12,i:25e6,st:"glob"}
+];
+const MILE=[25,50,100,200,300,400];
+const RANKS=[[0,"Hustler"],[1e5,"Founder"],[1e7,"Multi-Millionaire"],[1e9,"Billionaire"],[1e11,"Titan"],[1e12,"Trillionaire"],[1e13,"Sovereign"]];
+
+const LIVES=[
+{id:"rock",name:"John D. Rockefeller",ic:"🛢️",era:"1863–1911",tag:"Standard Oil · cost control and scale",
+ perk:{n:"Cost Discipline",d:"+10% income, all businesses",inc:.10},
+ lesson:"Own the boring middle of a boom, measure every cost, then consolidate when rivals are weak. Note the flip side: dominance attracted antitrust action and the 1911 breakup.",
+ ch:[
+ {q:"Cleveland, 1863. Oil fever grips Pennsylvania. Drillers get rich one month and ruined the next as prices swing wildly. You have savings from a produce-trading firm. Where do they go?",
+  o:[["Drill your own wells and chase a gusher",0,"Drilling was a lottery with wild price swings. Many drillers were wiped out."],["Build a refinery that serves every driller",1,"Rockefeller and partners chose refining. Steadier margins, and they profited whichever driller struck oil. Sell picks and shovels."],["Wait until the boom settles",0,"Waiting would have ceded the opportunity. The mid-stream was open now."]]},
+ {q:"Your refinery is profitable but margins are thin and rivals are wasteful. What is your edge?",
+  o:[["Obsess over unit costs: make your own barrels, sell by-products, negotiate freight",1,"Standard Oil became famous for tracking costs to fractions of a cent and finding uses for by-products."],["Raise prices to protect margin",0,"Customers would defect to cheaper refiners."],["Spend big on advertising",0,"Refined oil was a commodity. The winner was the lowest-cost producer."]]},
+ {q:"A glut and price war push many refiners to the edge. You have the lowest costs and good credit. Next move?",
+  o:[["Buy or merge with weaker rivals and consolidate capacity",1,"In the early 1870s Standard absorbed many Cleveland refiners. Scale pushed costs down further."],["Stay small and avoid all risk",0,"You would be a price-taker in a brutal market."],["Cut quality to win on price",0,"Reputation for reliable quality was part of Standard’s pull."]]}]},
+{id:"carn",name:"Andrew Carnegie",ic:"🏭",era:"1835–1919",tag:"Steel · invest in downturns",
+ perk:{n:"Downturn Builder",d:"−4% cost on all businesses",disc:.04},
+ lesson:"Adopt the best technology early, expand when assets are cheap, and control the cost per unit. He sold to J.P. Morgan in 1901 (about $480 million) and gave most of his wealth away.",
+ ch:[
+ {q:"1872. You have seen the Bessemer process in Britain. Iron still dominates American industry; steel is costly and new. What do you do?",
+  o:[["Stay with iron — it is proven",0,"Steel was replacing iron in rails and structures. Staying put meant being left behind."],["Build a modern Bessemer steel mill",1,"Carnegie built the Edgar Thomson Works near Pittsburgh, which began operating in 1875."],["Import steel and resell it",0,"A middleman earns little. The money was in making it cheaply."]]},
+ {q:"The Panic of 1873 hits. Capital is scarce, banks are failing, but construction and labour are cheap. You…",
+  o:[["Freeze all spending and wait",0,"Capital stays idle while the best assets go on sale."],["Keep investing and expand while costs are low",1,"Carnegie was known for building through slumps, so he was ready when demand returned."],["Sell the mill to raise cash",0,"A forced sale at the bottom locks in the loss."]]},
+ {q:"Your mills are efficient but you still buy coke, ore and shipping from suppliers whose prices swing. Fix?",
+  o:[["Integrate backwards into ore, coke and transport, and track cost per ton",1,"Vertical integration plus relentless cost accounting made Carnegie Steel the lowest-cost producer."],["Negotiate once a year and hope",0,"You stay exposed to every price spike."],["Diversify into unrelated businesses",0,"Dilutes focus before the core cost advantage is locked in."]]}]},
+{id:"buff",name:"Warren Buffett",ic:"📈",era:"1930–",tag:"Value investing · patience",
+ perk:{n:"Patient Compounder",d:"Offline earnings 50% → 100%",offline:.5},
+ lesson:"Buy wonderful businesses at sensible prices, demand a margin of safety, keep cash for panics, and let compounding run for decades. Most of his wealth was built after age 50.",
+ ch:[
+ {q:"1950s. You study Benjamin Graham’s ideas. The market offers stocks at many prices. Your rule?",
+  o:[["Buy what is rising fastest",0,"Momentum without value is speculation."],["Buy only when price is well below estimated intrinsic value (margin of safety)",1,"Graham’s margin of safety protects you when your estimates are wrong."],["Trade often to catch small moves",0,"Costs and taxes compound against you."]]},
+ {q:"1972. See’s Candies is for sale at about $25M. It earns well on little capital and can raise prices every year. Statistically cheap ‘cigar butts’ also exist. You…",
+  o:[["Pass; it is not cheap versus its assets",0,"This was the old Graham mindset. Charlie Munger pushed Buffett toward quality."],["Buy See’s: a great business at a fair price",1,"See’s proved to be a cash machine. Pricing power and low capital needs were the lesson."],["Wait for a 50% discount",0,"Great businesses rarely go on sale at deep discounts."]]},
+ {q:"A market crash drops stocks you like by 30%. You hold plenty of cash and understand these businesses. You…",
+  o:[["Sell to avoid more pain",0,"Panic selling turns paper losses into real ones."],["Buy more with your cash reserve",1,"Be greedy when others are fearful. This works only because you kept cash and stayed within your circle of competence."],["Borrow heavily to buy more",0,"Leverage can force you out before the recovery."]]}]},
+{id:"gate",name:"Bill Gates",ic:"💾",era:"1975–2000",tag:"Microsoft · platform licensing",
+ perk:{n:"Platform Licensing",d:"+8% income, +50% Work-the-Deal",inc:.08,click:.5},
+ lesson:"Own the standard, not the box. Keep the rights to license widely, and build ecosystems (DOS, then Windows and Office) that others build on.",
+ ch:[
+ {q:"1980. IBM needs an operating system quickly. Another firm’s 86-DOS exists. IBM would happily pay one lump sum for exclusive rights. You…",
+  o:[["Sell exclusive rights for a big fee",0,"A one-off fee forfeits the future."],["Acquire the OS, license it to IBM, and keep the right to license it to anyone else",1,"Microsoft bought the OS from Seattle Computer Products and kept the right to license to other makers."],["Turn the deal down and build hardware",0,"Hardware was a capital-heavy fight against giants."]]},
+ {q:"IBM-compatible clones start to appear. You hold DOS licensing rights. What now?",
+  o:[["License to every clone maker at a low per-copy price",1,"As clones multiplied, DOS became the default. The per-copy model scaled with the industry."],["Restrict DOS to a few partners",0,"A scarce standard is a weaker standard."],["Build your own PC brand",0,"It would turn your customers into competitors."]]},
+ {q:"Graphical interfaces are the future. Your OS is the default. You…",
+  o:[["Ignore GUIs; text is faster",0,"Users would migrate to easier platforms."],["Build Windows and an application suite (Office) so developers and users are locked into the platform",1,"Ecosystems and network effects turned a product into a platform."],["License your OS cheaply to a rival",0,"Hands them your moat."]]}]},
+{id:"bezo",name:"Jeff Bezos",ic:"📦",era:"1994–2010s",tag:"Amazon · long-term reinvestment",
+ perk:{n:"Reinvestment Flywheel",d:"+5% income, −3% business costs",inc:.05,disc:.03},
+ lesson:"Use a regret-minimisation test for big life bets, reinvest profit into customer experience and scale, and turn internal strengths into products (AWS).",
+ ch:[
+ {q:"1994. You have a high-paying finance job. Web usage is exploding. A bookstore online is a wild idea. How do you decide?",
+  o:[["Stay: the bonus is certain",0,"Safe in the short term, regretted later."],["Project yourself at 80 and minimise regret; leave and start the company",1,"Bezos described this regret-minimisation framework. He would regret not trying more than failing."],["Quit tomorrow with no plan",0,"A bold move still needs a plan and runway."]]},
+ {q:"Investors want profits. You could show them by cutting growth spending. You…",
+  o:[["Cut costs to show profit",0,"Short-term optics versus long-term compounding."],["Reinvest in lower prices, selection and infrastructure, and explain the long-term logic",1,"Amazon’s 1997 shareholder letter set out its long-term focus. Customer and scale were the priorities."],["Pay a dividend",0,"Cash would leave the growth engine."]]},
+ {q:"2000s. You have built world-class computing infrastructure for your own store. You…",
+  o:[["Keep it internal",0,"Leaves a huge asset idle."],["Package it as a service others can rent",1,"AWS launched in 2006 and became a major profit engine."],["Sell the infrastructure",0,"Selling the asset ends the flywheel."]]}]},
+{id:"ford",name:"Henry Ford",ic:"🚗",era:"1908–1914",tag:"Model T · mass production",
+ perk:{n:"Mass Production",d:"−5% cost on all businesses",disc:.05},
+ lesson:"Design for the mass market, standardise, and cut unit costs through process innovation. Paying workers well can create customers and reduce turnover.",
+ ch:[
+ {q:"1908. Cars are expensive toys for the rich. You can build a luxury line or something else. Your plan?",
+  o:[["A premium car for wealthy buyers",0,"A small market with many rivals."],["One simple, durable car, priced so ordinary families can buy it",1,"The Model T was designed for the mass market and its price fell over the years."],["Many models to suit every taste",0,"Variety increases complexity and cost."]]},
+ {q:"1913. Demand outstrips what craftsmen can build. Your factory is the bottleneck. You…",
+  o:[["Hire more craftsmen",0,"Costs rise as fast as output."],["Standardise parts and move the work past the workers on a moving assembly line",1,"Chassis assembly time fell from many hours to roughly an hour and a half."],["Raise prices to cut demand",0,"Gives away the market."]]},
+ {q:"1914. Workers quit in huge numbers because the work is repetitive. You…",
+  o:[["Accept the churn and keep hiring",0,"Training costs and quality losses pile up."],["Introduce a much higher daily wage, the famous $5 day",1,"It cut turnover and expanded the ranks of people who could afford cars."],["Cut wages to protect margin",0,"Would deepen turnover."]]}]},
+{id:"dang",name:"Aliko Dangote",ic:"🏗️",era:"1977–",tag:"Africa · trading to manufacturing",
+ perk:{n:"Backward Integration",d:"+7% income, all businesses",inc:.07},
+ lesson:"Start by trading to build capital and relationships, then manufacture what the market imports. Long-horizon, capital-heavy projects need patience and financing discipline.",
+ ch:[
+ {q:"Late 1970s Nigeria. You have a loan from a relative and an eye for demand. You…",
+  o:[["Start trading essential commodities like cement, sugar and rice to build capital quickly",1,"Dangote began in commodity trading in 1977 with family support. Trading gave cash flow and market knowledge."],["Build a huge factory immediately",0,"No capital or market knowledge yet."],["Wait for a government job",0,"No compounding capital."]]},
+ {q:"You import cement and sugar at scale. Imports are costly and government policy now favours local production. You…",
+  o:[["Keep importing; it is safer",0,"You stay exposed to currency, port and supplier risks."],["Shift into local manufacturing of what you already trade",1,"Dangote moved into manufacturing, and Dangote Cement became one of Africa’s largest producers. You know the demand already."],["Exit the sector",0,"Throws away your edge."]]},
+ {q:"The country exports crude and imports refined fuel. A world-scale refinery is huge, risky and long-dated. You…",
+  o:[["Never attempt it",0,"Leaves a massive structural gap."],["Commit with phased financing, integrated supply, and a decade-long horizon",1,"The 650,000 barrel-per-day refinery in Lagos took years and billions of dollars. Risk was managed through scale and staging."],["Borrow short-term for it",0,"Long assets need long-term financing."]]}]},
+{id:"musk",name:"Elon Musk",ic:"🚀",era:"2002–2008",tag:"SpaceX and Tesla · sizing bets",
+ perk:{n:"First-Principles",d:"+5% income, +30% Work-the-Deal",inc:.05,click:.3},
+ lesson:"Attack the cost structure from first principles, but size your bets so a miss is survivable. He came within weeks of ruin in 2008. Copy the conviction, not the sizing; beware survivorship bias.",
+ ch:[
+ {q:"2002. PayPal sells to eBay and you are suddenly rich. Space and electric cars are brutal industries. How do you bet?",
+  o:[["Buy luxuries and relax",0,"Safe, but it ends the compounding."],["Fund a few ambitious ventures, but keep reserves and a path to more funding",1,"The real history was close to all-in, which nearly ended in ruin in 2008. Backing big ideas with reserve is the calculated version."],["Put everything in one venture with no reserve",0,"Ruin risk. Survivorship bias hides the many who failed."]]},
+ {q:"2008. Rockets have failed, Tesla is nearly out of cash and the financial crisis hits. You…",
+  o:[["Shut everything down",0,"Throws away years of progress."],["Raise from existing backers and land an anchor customer",1,"A NASA cargo contract at the end of 2008 and a late financing round kept both companies alive."],["Hide the problem",0,"Dishonest and compounding."]]},
+ {q:"Rockets cost a fortune and are thrown away after each flight. You…",
+  o:[["Accept the cost as a fact of life",0,"Industry convention is not physics."],["Break the cost down to materials and design for reuse",1,"First-principles thinking led to reusable boosters, aimed at dropping launch costs."],["Copy competitors",0,"Copying yields only parity."]]}]}
+];
+const PERKS={};LIVES.forEach(l=>PERKS[l.id]=l.perk);
+
+const TRICKS=[
+["Rule of 72","Divide 72 by the annual return to estimate years to double. At 9% your money doubles in about 8 years. At 3% inflation your cash loses half its buying power in about 24 years."],
+["Time beats rate","Starting early is the biggest lever. $10K at 10% for 40 years is about $453K; for 30 years about $174K. Ten years of delay costs more than half."],
+["Pay yourself first","Move a fixed share of income into the Vault before spending. What you never see you never spend; it then compounds."],
+["Opportunity cost","Every dollar or hour spent has a hidden price: the best alternative you gave up. Ask ‘compared to what?’ before every big decision."],
+["Asymmetric bets","Seek bets where losses are capped and wins are uncapped. A 20% chance of 10x with a small stake beats a 90% chance of 1.1x with a big stake."],
+["Never risk ruin","Surviving beats being right. The Kelly rule sizes a bet by edge and odds; most people should use half Kelly or less."],
+["Unit economics","Know price, variable cost, CAC, churn. LTV = margin per month ÷ churn. Healthy startups often aim for LTV:CAC above 3 and CAC payback under 12 months."],
+["Leverage cuts both ways","Debt multiplies gains and losses, and creditors do not wait for recoveries. Use it for cash-producing assets with a wide safety margin."],
+["Margin of safety","Buy at a price that works even if you are partly wrong. Plan for the 70% case, not the 100% case."],
+["Value creation versus capture","Great fortunes come from creating far more value than you capture. Make something that saves buyers 10x what it costs."],
+["Cash is not profit","A business can show profit and still die from lack of cash. Track runway: cash ÷ monthly burn."],
+["Fees compound too","A 1% annual fee can cut final wealth by roughly a quarter over 30 years (7% vs 6% growth). Small percentages are huge over time."],
+["Survivorship bias","You hear from founders who won, not the many who followed the same playbook and failed. Study failures as carefully as successes."],
+["Pareto 80/20","Roughly 80% of results come from 20% of inputs. Find your top 20% of customers, products and hours and double down."],
+["Price is not value","Price is what you pay, value is what you get. Learn to estimate value independently of the crowd."],
+["Operating leverage","With high fixed and low variable costs (software), each extra sale adds mostly profit. It also makes downturns brutal."],
+["Concentration vs diversification","Diversify while you do not know; concentrate only where you have a real edge and can survive being wrong."],
+["Inflation tax","Cash earns less than the rate of price increases. Idle money is a slow loss. Keep a reserve, put the rest to work."]
+];
+const IND=["healthcare","logistics","farming","education","energy","banking","real estate","retail","manufacturing","media","tourism","construction"];
+const PAIN=["costs too much","takes too long","is hard to trust","wastes resources","is locked behind experts","has no data","is fragmented","is dangerous or error-prone","is hard to access in rural areas","is a paperwork nightmare"];
+const TECH=["AI agents","mobile payments","sensors and IoT","drones","marketplace platform","subscriptions","satellite data","robotics","open APIs","community networks"];
+const MODEL=["pay-per-use","subscription","commission on each transaction","freemium","licensing","franchise","rent-to-own","membership club"];
+const DEALN=[
+["Seed round in an AI start-up","Founders pitch a software tool for small businesses."],
+["Neighbourhood coffee-roaster expansion","Opening three new outlets."],
+["Rental-property portfolio","Buying 12 flats in a growing suburb."],
+["Mining-royalty stream","A share of a mid-size mine’s revenue."],
+["Biotech phase-2 trial","A drug candidate showing early promise."],
+["Logistics fleet purchase","Trucks with a signed freight contract."],
+["Crypto yield platform","An app promising automatic returns."],
+["Solar farm project","A 20-year power purchase agreement."],
+["Restaurant chain franchise","Buying a franchise licence in a prime mall."],
+["Commodity futures position","A leveraged bet on price direction."],
+["E-commerce brand acquisition","Buying a profitable online store."],
+["Film production slate","Funding a studio’s next five movies."]
+];
+const FLAG={good:["Three years of audited financials","Paying customers on contract","Founder invests own money","Clear unit economics","Independent references check out"],
+ mid:["Revenue is real but cyclical","Strong team, unproven market","Fair price, little margin of safety","Competitors are well funded"],
+ trap:["‘Guaranteed returns’ language","Pressure to ‘close today’","Won’t share financials","10x claims with no customers","Early investors are paid from new money","Only testimonials, no data"]};
+const CATS={sleep:["😴","Sleep","#5a6bb5"],deep:["🎯","Deep Work","#f5c451"],rev:["💰","Revenue / Sales","#3ddc97"],learn:["📚","Learning","#5aa9ff"],health:["🏃","Health","#ff9f6b"],pers:["❤️","Family / Personal","#ff7eb6"],admin:["📧","Admin / Shallow","#8fa0c4"],rest:["☕","Rest / Meals","#9ad6c3"],waste:["📱","Planned Waste","#ff6b6b"]};
+const TEMPL={Founder:{0:"sleep",1:"sleep",2:"sleep",3:"sleep",4:"sleep",5:"sleep",6:"health",7:"pers",8:"deep",9:"deep",10:"deep",11:"deep",12:"rest",13:"rev",14:"rev",15:"admin",16:"learn",17:"pers",18:"pers",19:"learn",20:"rest",21:"admin",22:"sleep",23:"sleep"},
+ "Builder":{0:"sleep",1:"sleep",2:"sleep",3:"sleep",4:"sleep",5:"sleep",6:"learn",7:"health",8:"rest",9:"deep",10:"deep",11:"deep",12:"rest",13:"admin",14:"rev",15:"rev",16:"deep",17:"health",18:"pers",19:"pers",20:"learn",21:"rest",22:"sleep",23:"sleep"}};
+const LEAKS=["Social media","Phone notifications","Email checking","Meetings with no goal","Procrastination","Interrupted by people","Over-researching","Other"];
+
+/* ===================== state ===================== */
+const KEY="magnate_mind_v1";
+const defState=()=>({cash:50,lifetime:0,owned:{},legacy:0,xp:0,last:Date.now(),perks:[],lives:{},vault:0,reserve:0,buy:1,
+ risk:{n:0,sum:0,pass:0,dd:0,wins:0},deal:null,gym:{ans:0,ok:0,best:0,rounds:0,seen:[]},
+ lab:{v:null,exits:0,ideas:[],ideaDay:"",ideaCount:0},time:{days:{},streak:0,lastClosed:""},taps:0,mission:{done:false},mind:{vision:"",ids:["","","","",""],streams:["","","","","",""],bel:{},log:{},streak:0,last:"",reps:0}});
+let S=defState();
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();S=Object.assign(d,o);for(const k of["risk","gym","lab","time","mission","mind"])S[k]=Object.assign(d[k],o[k]||{})}}catch(e){}}
+function save(){try{S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+
+/* ===================== economy ===================== */
+const pf=k=>S.perks.reduce((a,id)=>a+((PERKS[id]&&PERKS[id][k])||0),0);
+const lvl=()=>Math.floor(Math.sqrt(S.xp/40));
+const lvlNeed=l=>40*l*l;
+function addXp(n){const b=lvl();S.xp+=n*(1+pf("xp"));if(lvl()>b)toast("⬆️ Level "+lvl()+" — income bonus up!")}
+const mile=n=>MILE.filter(m=>n>=m).length;
+const nextMile=n=>MILE.find(m=>n<m);
+const ydayKey=()=>{const y=new Date(Date.now()-864e5);return y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0")};
+const streakOf=(st,last)=>(last===today()||last===ydayKey())?st:0;
+const timeStreak=()=>streakOf(S.time.streak,S.time.lastClosed);
+const mindStreak=()=>streakOf(S.mind.streak,S.mind.last);
+const timeBonus=()=>Math.min(.5,.01*timeStreak());
+const mindBonus=()=>Math.min(.25,.01*mindStreak());
+let shock={st:null,until:0,next:0};
+function streamBase(){const o={};for(const k in STREAMS)o[k]=0;BIZ.forEach(b=>o[b.st]+=bizInc(b));return o}
+function divInfo(){const o=streamBase();let T=0;for(const k in o)T+=o[k];const shares={};let hh=0,mx=0,act=0;
+  for(const k in o){const x=T>0?o[k]/T:0;shares[k]=x;hh+=x*x;mx=Math.max(mx,x);if(x>=.05)act++}
+  const effN=hh>0?1/hh:0;return{shares,max:mx,active:act,even:T>0?Math.max(0,Math.min(1,(effN-1)/5)):0,total:T}};
+function mult(){return(1+.05*S.legacy)*(1+.02*lvl())*(1+pf("inc"))*(1+timeBonus())*(1+mindBonus())*(1+.3*divInfo().even)}
+function bizInc(b){const n=S.owned[b.id]||0;return b.i*n*Math.pow(2,mile(n))}
+function ips(){const o=streamBase(),on=Date.now()<shock.until;let t=0;for(const k in o)t+=o[k]*(on&&shock.st===k?.4:1);return t*mult()}
+const cost1=(b,n)=>b.c*Math.pow(1.15,n)*(1-Math.min(.3,pf("disc")));
+function bulk(b,mode){const n0=S.owned[b.id]||0;let k=0,tot=0;
+  if(mode==="max"){let c=cost1(b,n0);while(tot+c<=S.cash&&k<2000){tot+=c;k++;c=cost1(b,n0+k)}if(k===0)return{k:1,cost:cost1(b,n0)};return{k,cost:tot}}
+  for(let i=0;i<mode;i++){tot+=cost1(b,n0+i)}return{k:mode,cost:tot}}
+function invested(){return BIZ.reduce((a,b)=>{const n=S.owned[b.id]||0;return a+b.c*(Math.pow(1.15,n)-1)/.15},0)}
+const netWorth=()=>S.cash+S.vault+invested();
+const rank=()=>{const w=netWorth();let r=RANKS[0][1];for(const x of RANKS)if(w>=x[0])r=x[1];return r};
+const tapVal=()=>(1+ips()*.1)*(1+pf("click"))*(1+.02*lvl());
+function earn(x){S.cash+=x;S.lifetime+=x}
+
+/* ===================== core UI ===================== */
+let tab="empire";
+const TABS=[["empire","🏛️","Empire"],["deals","🎲","Deals"],["lives","📖","Lives"],["gym","🔢","Gym"],["lab","🧪","Lab"],["time","⏱️","Time"],["mind","🧠","Mind"]];
+function buildNav(){$("#nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("")}
+function go(t){tab=t;buildNav();render();window.scrollTo(0,0)}
+function render(){const m=$("#main");({empire:rEmpire,deals:rDeals,lives:rLives,gym:rGym,lab:rLab,time:rTime,mind:rMind})[tab](m);topUI()}
+function topUI(){
+  $("#cash").textContent=fmt(S.cash);$("#ips").textContent="+"+fmt(ips()*(1-S.reserve/100))+"/sec";
+  $("#nw").textContent="Net worth "+fmt(netWorth());$("#rank").textContent="Lv "+lvl()+" · "+rank()+" ›";
+  const a=lvlNeed(lvl()),b=lvlNeed(lvl()+1);$("#xpbar").style.width=Math.min(100,100*(S.xp-a)/(b-a))+"%"}
+function profile(){
+  const iq=S.risk.n?Math.round(S.risk.sum/S.risk.n):0,acc=S.gym.ans?Math.round(100*S.gym.ok/S.gym.ans):0;
+  modal(`<h2>${rank()}</h2><div class="grid2">
+  <div class="kpi"><b>${lvl()}</b><span>Level</span></div><div class="kpi"><b>${fmt(netWorth())}</b><span>Net worth</span></div>
+  <div class="kpi"><b>${iq||"–"}</b><span>Risk IQ (${S.risk.n} deals)</span></div><div class="kpi"><b>${acc}%</b><span>Number fluency (${S.gym.ans} Qs)</span></div>
+  <div class="kpi"><b>${timeStreak()}🔥</b><span>Discipline streak (+${Math.round(timeBonus()*100)}%)</span></div><div class="kpi"><b>${mindStreak()}🧠</b><span>Mind streak (+${Math.round(mindBonus()*100)}%)</span></div><div class="kpi"><b>${S.mission.done?"✅":Math.round(100*Math.min(1,netWorth()/1e14))+"%"}</b><span>$100T mission</span></div><div class="kpi"><b>${Object.keys(S.lives).filter(k=>S.perks.includes(k)).length}/${LIVES.length}</b><span>Playbooks unlocked</span></div>
+  <div class="kpi"><b>${S.legacy}</b><span>Legacy points</span></div><div class="kpi"><b>${S.lab.exits}</b><span>Startup exits</span></div></div>
+  <div class="card" style="text-align:center"><div class="mu">App owner</div><b class="gold" style="font-size:17px">Peter Mbugua Nyutu</b><div class="mu">© 2026 · All rights reserved</div></div><p class="mu">Everything you train feeds the empire: good decisions in Deals, Gym and Time raise income, discounts and bonuses.</p>
+  <div class="row"><button class="btn g sm" onclick="resetAll()">Reset all progress</button><button class="btn sm" style="margin-left:auto" onclick="closeModal()">Close</button></div>`)}
+function resetAll(){if(confirm("Erase ALL progress?")){try{localStorage.removeItem(KEY)}catch(e){}S=defState();closeModal();go("empire")}}
+
+/* ===================== EMPIRE ===================== */
+function rEmpire(m){
+  const lg=Math.floor(Math.sqrt(S.lifetime/1e11));
+  m.innerHTML=`<div class="card" id="prime" style="text-align:center;font-style:italic;color:var(--gold)"></div><button class="tap" onclick="tapWork()">💼 Work the Deal <span id="tapv"></span></button><div id="mis" style="margin-top:12px"></div>
+  <div class="row sp" style="margin:12px 2px 8px"><h2 style="margin:0">Businesses</h2>
+   <div class="row">${[1,10,100,"max"].map(x=>`<span class="chip ${S.buy===x?"on":""}" onclick="S.buy=${typeof x==="string"?`'${x}'`:x};render()">${x==="max"?"Max":"×"+x}</span>`).join("")}</div></div>
+  <div id="bl">${BIZ.map(b=>`<div class="card biz" id="c-${b.id}"><div class="ic">${b.ic}</div>
+   <div><div class="nm">${b.n} <span class="mu" id="o-${b.id}"></span></div><div class="mu" id="i-${b.id}"></div><div class="mu" id="m-${b.id}"></div></div>
+   <button class="btn" id="b-${b.id}" onclick="buy('${b.id}')"></button></div>`).join("")}</div>
+  <div class="card"><h3>🔒 The Vault — pay yourself first</h3>
+   <div class="mu">Divert a share of income into a protected vault earning 2% per hour (so you can see compounding). Deals can’t touch it. Trade-off: less cash to expand now.</div>
+   <div class="row" style="margin-top:8px"><input type="range" min="0" max="50" step="5" value="${S.reserve}" oninput="S.reserve=+this.value;$('#rv').textContent=this.value+'%'" style="flex:1"><b id="rv">${S.reserve}%</b></div>
+   <div class="row sp" style="margin-top:6px"><span>Vault: <b class="gold" id="vault"></b></span><button class="btn g sm" onclick="withdraw()">Withdraw all</button></div></div>
+  ${S.perks.length?`<div class="card"><h3>📚 Playbooks unlocked</h3>${S.perks.map(id=>`<div class="mu">• <b>${PERKS[id].n}</b> — ${PERKS[id].d}</div>`).join("")}</div>`:""}
+  <div class="card"><h3>♻️ Legacy / Next Empire</h3><div class="mu">At $1T lifetime earnings you can sell the empire and launch a new venture with a permanent +5% income per legacy point. Now: <b>${S.legacy}</b> pts. Would grant <b>+${lg}</b>.</div>
+   <button class="btn full" style="margin-top:8px" ${S.lifetime<1e12?"disabled":""} onclick="legacy()">Launch next empire</button></div>`;
+  empUI()}
+function empUI(){
+  if(tab!=="empire")return;const e=$("#tapv");if(!e)return;misUI();e.textContent="(+"+fmt(tapVal())+")";$("#vault").textContent=fmt(S.vault);
+  BIZ.forEach(b=>{const n=S.owned[b.id]||0,k=bulk(b,S.buy),mm=Math.pow(2,mile(n)),nm=nextMile(n);
+    $("#o-"+b.id).textContent="×"+n;
+    $("#i-"+b.id).textContent=fmt(b.i*mm*mult())+"/sec each"+(mm>1?" · ×"+mm+" milestones":"");
+    $("#m-"+b.id).textContent=nm?"Next ×2 at "+nm+" owned":"All milestones reached";
+    const bt=$("#b-"+b.id);bt.innerHTML=(S.buy==="max"?"Buy "+k.k:"Buy ×"+k.k)+"<br><small>"+fmt(k.cost)+"</small>";bt.disabled=S.cash<k.cost;
+    $("#c-"+b.id).style.opacity=(S.cash>=b.c*.3||n>0)?1:.45})}
+function misUI(){const el=$("#mis");if(!el)return;const di=divInfo(),nw=netWorth(),pct=nw>=1?Math.min(100,Math.log10(nw)/14*100):0,now=Date.now();
+  const ok1=nw>=1e14,ok2=di.active>=5,ok3=di.total>0&&di.max<=.4;
+  const L=S.mind.ids.filter(x=>x.trim());const lines=L.length?L:MIND_DEF;$("#prime").textContent="“"+lines[Math.floor(now/8000)%lines.length]+"”";
+  el.innerHTML=`<div class="card"><div class="row sp"><h3 style="margin:0">🎯 Mission: $100T from many streams</h3>${S.mission.done?'<span class="chip on">COMPLETE</span>':""}</div>
+  <div class="pill" style="margin:8px 0"><i style="width:${pct}%"></i></div><div class="mu">${fmt(nw)} of $100T · log scale (each step is ×10)</div>
+  ${Object.keys(STREAMS).map(k=>{const x=di.shares[k]||0,sh=shock.st===k&&now<shock.until;return`<div class="row sp mu" style="margin-top:6px"><span>${STREAMS[k][1]} ${STREAMS[k][0]}${sh?" ⚠️ shock":""}</span><span>${Math.round(x*100)}%</span></div><div class="pill"><i style="width:${x*100}%;background:${x>.4?"var(--red)":"var(--blu)"}"></i></div>`}).join("")}
+  <div class="mu" style="margin-top:8px">Diversification bonus <b class="pos">+${Math.round(di.even*30)}%</b> income. Win conditions: ${ok1?"✅":"⬜"} $100T net worth · ${ok2?"✅":"⬜"} 5+ streams at 5%+ · ${ok3?"✅":"⬜"} no stream over 40%</div></div>`}
+function missionCheck(){if(S.mission.done)return;const di=divInfo();if(netWorth()>=1e14&&di.active>=5&&di.max<=.4){S.mission.done=true;addXp(1000);save();modal('<h2>🏆 Mission complete</h2><p>You reached <b class="gold">$100 trillion</b> across many income streams. Resilient wealth is diversified wealth. The empire keeps running; set a higher mountain.</p><button class="btn full" onclick="closeModal()">Continue</button>')}}
+function shockCheck(){const n=Date.now();if(!shock.next)shock.next=n+rnd(480,720)*1000;if(n>shock.next&&ips()>5){const o=streamBase();let k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];shock={st:k,until:n+60000,next:n+rnd(480,720)*1000};toast("⚠️ Market shock hits "+STREAMS[k][0]+": its income −60% for 60s. Diversified empires barely notice.",5000)}}
+function tapWork(){earn(tapVal());S.taps++;if(S.taps%25===0)addXp(1);empUI();topUI()}
+function buy(id){const b=BIZ.find(x=>x.id===id),k=bulk(b,S.buy);if(S.cash<k.cost)return;S.cash-=k.cost;S.owned[id]=(S.owned[id]||0)+k.k;const n=S.owned[id];
+  if(MILE.includes(n))toast("🎉 "+b.n+" milestone: income ×2!");empUI();topUI()}
+function withdraw(){S.cash+=S.vault;S.vault=0;empUI();topUI()}
+function legacy(){const lg=Math.floor(Math.sqrt(S.lifetime/1e11));if(!confirm("Sell everything and start over with +"+lg+" legacy points?"))return;
+  S.legacy+=lg;S.cash=50+S.vault;S.vault=0;S.owned={};S.lifetime=0;addXp(100);toast("♻️ A new empire begins. +"+lg+" legacy");render()}
+
+/* ===================== DEALS ===================== */
+function newDeal(){
+  const t=pick(DEALN),arch=pick(["good","good","mid","trap","trap"]),L=Math.random()<.7?1:.5,r=pick([.5,.8,1,1.5,2,3,5,9]);
+  const ev=arch==="good"?rnd(.2,.6):arch==="mid"?rnd(-.08,.12):rnd(-.4,-.12);
+  let p=(ev+L)/(r+L);p=Math.min(.95,Math.max(.04,p));
+  const pitch=arch==="trap"?Math.min(.95,p+rnd(.15,.3)):p;
+  return{name:t[0],blurb:t[1],arch,L,r,p,pitch,flags:shuf(FLAG[arch==="mid"?"mid":arch]).slice(0,2).concat(arch==="mid"?[pick(FLAG.good)]:[]),dd:false,pct:10,done:null}}
+const evOf=(p,r,L)=>p*r-(1-p)*L;
+const kelly=(p,r,L)=>p/L-(1-p)/r;
+function rDeals(m){
+  if(!S.deal)S.deal=newDeal();const d=S.deal;
+  const iq=S.risk.n?Math.round(S.risk.sum/S.risk.n):"–";
+  if(d.done){const x=d.done;m.innerHTML=`<h2>Deal debrief</h2><div class="card"><h3>${esc(d.name)}</h3>
+   <div class="big ${x.win?"pos":x.passed?"mu":"neg"}">${x.passed?"Passed":x.win?"+"+fmt(x.delta):"−"+fmt(-x.delta)}</div>
+   <div class="mu" style="text-align:center">${x.passed?"You kept your capital.":x.win?"The deal worked.":"The deal failed."} (luck is separate from skill)</div></div>
+   <div class="card"><div class="grid2"><div class="kpi"><b>${Math.round(d.p*100)}%</b><span>True chance of success</span></div><div class="kpi"><b>${evOf(d.p,d.r,d.L)>=0?"+":""}${Math.round(evOf(d.p,d.r,d.L)*100)}%</b><span>Expected value per $1</span></div>
+   <div class="kpi"><b>${Math.max(0,Math.round(kelly(d.p,d.r,d.L)*100))}%</b><span>Kelly-optimal stake</span></div><div class="kpi"><b>${x.passed?"–":d.pct+"%"}</b><span>Your stake</span></div></div>
+   <p><b>Decision score: ${x.score}/100</b></p><p class="mu">${x.msg}</p>
+   ${d.arch==="trap"&&!d.dd?`<p class="neg">The pitch claimed ${Math.round(d.pitch*100)}% but the truth was ${Math.round(d.p*100)}%. Due diligence would have exposed it.</p>`:""}
+   <div class="mu">Red/green flags: ${d.flags.map(esc).join(" · ")}</div></div>
+   <button class="btn full" onclick="S.deal=null;render()">Next deal →</button>`;return}
+  const stake=Math.floor(S.cash*d.pct)/100,pev=evOf(d.dd?d.p:d.pitch,d.r,d.L),shown=d.dd?d.p:d.pitch;
+  m.innerHTML=`<div class="row sp"><h2 style="margin:0">Deal Room</h2><span class="chip">Risk IQ ${iq}</span></div>
+  <p class="mu">Every deal is a bet. Judge the odds, the payoff and the size. Rule: never bet so much that one loss ends the game.</p>
+  <div class="card"><h3>${esc(d.name)}</h3><div class="mu">${esc(d.blurb)}</div>
+   <div class="grid2" style="margin-top:10px"><div class="kpi"><b>${Math.round(shown*100)}%</b><span>${d.dd?"Verified chance of success":"Pitched chance of success"}</span></div>
+   <div class="kpi"><b class="pos">+${Math.round(d.r*100)}%</b><span>Gain if it works</span></div>
+   <div class="kpi"><b class="neg">−${Math.round(d.L*100)}%</b><span>Loss if it fails</span></div>
+   <div class="kpi"><b class="${pev>=0?"pos":"neg"}">${pev>=0?"+":""}${Math.round(pev*100)}%</b><span>${d.dd?"True":"Pitched"} expected value</span></div></div>
+   <p class="mu" style="margin:10px 0 2px">Signals: ${d.flags.map(esc).join(" · ")}</p>
+   ${d.dd?`<p class="pos">✔ Due diligence complete. Numbers are verified.</p>`:`<button class="btn g sm" onclick="dd()" ${S.cash<2?"disabled":""}>🔍 Due diligence (cost ${fmt(Math.max(1,stake*.015))})</button> <span class="mu">pitches can exaggerate</span>`}
+  </div>
+  <div class="card"><div class="row sp"><b>Your stake</b><b class="gold" id="stk">${d.pct}% = ${fmt(stake)}</b></div>
+   <input type="range" min="1" max="100" value="${d.pct}" oninput="S.deal.pct=+this.value;$('#stk').textContent=this.value+'% = '+fmt(Math.floor(S.cash*this.value)/100)">
+   <div class="row" style="margin-top:8px">${[5,10,25,50,100].map(x=>`<span class="chip" onclick="S.deal.pct=${x};render()">${x}%</span>`).join("")}</div>
+   <div class="row" style="margin-top:12px"><button class="btn grn" style="flex:1" onclick="invest()" ${stake<1?"disabled":""}>Invest</button><button class="btn g" style="flex:1" onclick="passDeal()">Pass</button></div></div>`}
+function dd(){const d=S.deal,c=Math.max(1,Math.floor(S.cash*d.pct)/100*.015);if(S.cash<c)return;S.cash-=c;d.dd=true;S.risk.dd++;render()}
+function settle(d,stake,passed){
+  const ev=evOf(d.p,d.r,d.L),k=kelly(d.p,d.r,d.L),f=stake>0?d.pct/100:0;let score,msg,win=false,delta=0;
+  if(passed){if(ev<=0){score=100;msg="Correct. The expected value was negative. Saying no is a skill."}else{score=k>.05?45:60;msg="This was positive expected value. Passing cost you an opportunity, but protecting capital is never fatal."}}
+  else{win=Math.random()<d.p;delta=win?stake*d.r*(1+pf("deal")):-stake*d.L;
+    if(ev<=0){score=Math.max(0,Math.round(30-f*100));msg="This bet had negative expected value. Over many repeats you lose money. Real edge only exists when expected value is positive."}
+    else{const q=f/Math.max(.001,k);
+      if(q<.25){score=65;msg="Positive edge, but you under-bet. Kelly suggests about "+Math.round(k*100)+"%."}
+      else if(q<=1.05){score=100;msg="Well sized. Your stake is within the Kelly limit, which balances growth and survival."}
+      else if(q<=1.6){score=75;msg="A touch aggressive. Betting above Kelly raises risk of ruin without more expected growth."}
+      else if(q<=2.2){score=45;msg="Over-bet. Above ~2× Kelly, growth falls and drawdowns get nasty."}
+      else{score=15;msg="Reckless sizing. Even a good bet can wipe you out if you stake too much."}}
+    S.cash+=delta;if(win)S.lifetime+=delta;if(win)S.risk.wins++}
+  S.risk.n++;S.risk.sum+=score;if(passed)S.risk.pass++;addXp(score/8);
+  d.done={score,msg,win,delta,passed};save();render()}
+function invest(){const d=S.deal,stake=Math.floor(S.cash*d.pct)/100;if(stake<1)return;settle(d,stake,false)}
+function passDeal(){settle(S.deal,0,true)}
+
+/* ===================== LIVES ===================== */
+let lv={id:null,i:0,picked:null,good:0};
+function rLives(m){
+  if(lv.id){const L=LIVES.find(x=>x.id===lv.id);
+    if(lv.i>=L.ch.length){const earned=lv.good>=2;if(earned&&!S.perks.includes(L.id)){S.perks.push(L.id);addXp(60);toast("📚 Playbook unlocked: "+L.perk.n)}
+      S.lives[L.id]=Math.max(S.lives[L.id]||0,lv.good);save();
+      m.innerHTML=`<div class="card"><h3>${L.ic} ${L.name}: complete</h3><div class="big gold">${lv.good}/${L.ch.length}</div>
+      <p>${esc(L.lesson)}</p><p class="${earned?"pos":"mu"}">${earned?"🏆 Playbook: <b>"+L.perk.n+"</b> — "+L.perk.d:"Get at least 2 right to unlock the playbook. Try again."}</p>
+      <div class="mu">Simplified for learning. Real history is richer and contested.</div></div><button class="btn full" onclick="lv.id=null;render();topUI()">Back to the lives</button>`;topUI();return}
+    const c=L.ch[lv.i];
+    m.innerHTML=`<div class="row sp"><h2 style="margin:0">${L.ic} ${L.name}</h2><span class="chip">${lv.i+1}/${L.ch.length}</span></div><p class="mu">${L.era} · ${L.tag}</p>
+     <div class="card"><p style="margin-top:0">${esc(c.q)}</p>${c.o.map((o,i)=>`<button class="opt ${lv.picked!==null?(o[1]?"ok":(lv.picked===i?"no":"")):""}" ${lv.picked!==null?"disabled":""} onclick="lifePick(${i})">${esc(o[0])}${lv.picked!==null&&(o[1]||lv.picked===i)?`<div class="mu" style="margin-top:6px">${esc(o[2])}</div>`:""}</button>`).join("")}</div>
+     ${lv.picked!==null?`<button class="btn full" onclick="lv.i++;lv.picked=null;render()">Continue →</button>`:""}`;return}
+  m.innerHTML=`<h2>Lives of the Magnates</h2><p class="mu">Step into the decisions that built great fortunes. Choose well to unlock permanent playbooks for your empire.</p>`+
+  LIVES.map(L=>`<div class="card"><div class="row sp"><div><b>${L.ic} ${L.name}</b><div class="mu">${L.era} · ${L.tag}</div><div class="mu">${S.perks.includes(L.id)?"✅ "+L.perk.n+" — "+L.perk.d:"🔒 "+L.perk.n+": "+L.perk.d}</div></div>
+   <button class="btn sm" onclick="lv={id:'${L.id}',i:0,picked:null,good:0};render()">${S.lives[L.id]!==undefined?"Replay":"Play"}</button></div></div>`).join("")}
+function lifePick(i){const L=LIVES.find(x=>x.id===lv.id),o=L.ch[lv.i].o[i];lv.picked=i;if(o[1]){lv.good++;addXp(15)}render();topUI()}
+
+/* ===================== GYM ===================== */
+let gy={mode:"menu",q:null,n:0,sc:0,sel:null,t0:0};
+function genQ(){
+  const T=pick(["conv","conv2","time","pct","dbl","comp","pe"]);let q,ans,fmtA=x=>x,opts;
+  const distract=(a,fs)=>{const s=new Set([a]);for(const f of shuf(fs)){s.add(a*f);if(s.size>=4)break}return[...s]};
+  if(T==="conv"){const x=pick([1,2,3,5,8]);ans=x*1e6;q=`How many millions are in $${x} trillion?`;opts=distract(ans,[10,.1,100,1000,.01]);fmtA=fnum;gy.ex=`$1 trillion = 1,000,000 million. ${x} × 1,000,000 = ${fnum(ans)}.`}
+  else if(T==="conv2"){const x=pick([1.2,2.5,3.2,4.5,7.5]),to=pick([["B","M",1e3],["T","B",1e3]]);ans=x*to[2];q=`$${x}${to[0]} equals how many ${to[1]==="M"?"millions":"billions"}?`;opts=distract(ans,[10,.1,100,.01,1000]);fmtA=v=>fnum(v)+(v%1?"":"");gy.ex=`1${to[0]} = ${fnum(to[2])}${to[1]}. ${x} × ${fnum(to[2])} = ${fnum(ans)}.`}
+  else if(T==="time"){const per=pick([["day",1],["hour",24],["second",86400]]),amt=per[0]==="second"?pick([1000,10000]):per[0]==="hour"?pick([100000,1e6]):1e6;
+    const yrs=1e12/(amt*per[1])/365;ans=yrs;q=`If you earned $${fnum(amt)} every ${per[0]}, roughly how many years until you reach $1 trillion?`;
+    opts=distract(ans,[10,.1,100,.01,1000]);fmtA=v=>v<1?v.toFixed(2)+" yrs":v<10?v.toFixed(1)+" yrs":fnum(v)+" yrs";gy.ex=`$1T ÷ $${fnum(amt)} = ${fnum(1e12/amt)} ${per[0]}s${per[0]!=="day"?" → ÷ "+per[1]+" per day":""} → ÷ 365 = about ${fmtA(ans)}.`}
+  else if(T==="pct"){const p=pick([2,5,7,12,15,25]),tt=pick([1.5,2.4,3.2,8]);ans=tt*1000*p/100;q=`${p}% of $${tt} trillion is how many billions?`;opts=distract(ans,[10,.1,100,.01]);fmtA=v=>fnum(v*100)/100+"B";gy.ex=`$${tt}T = ${fnum(tt*1000)}B. ${p}% of it = ${ans.toFixed(1)}B.`}
+  else if(T==="dbl"){const r=pick([4,6,8,9,12,18,24]);ans=72/r;q=`Rule of 72: at ${r}% per year, about how many years to double your money?`;opts=[ans,ans*2,ans/2,ans+4].map(v=>Math.round(v*10)/10);fmtA=v=>v+" yrs";gy.ex=`72 ÷ ${r} = ${ans.toFixed(1)} years.`}
+  else if(T==="comp"){const r=pick([7,10,12]),y=pick([10,20,30]),P=pick([1,5,10]);ans=P*Math.pow(1+r/100,y);q=`$${P}M invested at ${r}% a year for ${y} years grows to about…`;opts=distract(ans,[.5,2,.25,1.5,3]);fmtA=v=>"$"+(v<10?v.toFixed(1):fnum(v))+"M";gy.ex=`(1+${r/100})^${y} = ${Math.pow(1+r/100,y).toFixed(2)}× → $${P}M × that = ${fmtA(ans)}. Compounding is non-linear.`}
+  else{const cap=pick([2.1,1.2,3.4]),pr=pick([60,90,120,150]);ans=cap*1000/pr;q=`A company is worth $${cap}T and earns $${pr}B a year. Its price-to-earnings ratio is about…`;opts=distract(ans,[2,.5,.1,10]);fmtA=v=>Math.round(v*10)/10+"×";gy.ex=`P/E = value ÷ earnings = ${fnum(cap*1000)}B ÷ ${pr}B = ${ans.toFixed(1)}.`}
+  opts=shuf([...new Set(opts.map(v=>+v.toPrecision(6)))]).slice(0,4);if(!opts.some(v=>Math.abs(v-ans)<1e-6*Math.abs(ans)))opts[0]=+ans.toPrecision(6);opts=shuf(opts);
+  return{q,opts:opts.map(v=>({v,t:fmtA(v)})),ans:+ans.toPrecision(6),ex:gy.ex}}
+function rGym(m){
+  if(gy.mode==="menu"){m.innerHTML=`<h2>Trillion Gym</h2><p class="mu">Make big numbers feel normal. Rounds of 10 questions. Stats: ${S.gym.ans?Math.round(100*S.gym.ok/S.gym.ans):0}% accuracy · best round ${S.gym.best}/10 · ${S.gym.rounds} rounds.</p>
+   <div class="card"><h3>🔢 Number Dojo</h3><div class="mu">Conversions, rule of 72, compounding, P/E and the scale of a trillion.</div><button class="btn full" style="margin-top:8px" onclick="gy={mode:'q',n:0,sc:0,sel:null,t0:Date.now(),q:genQ()};render()">Start round</button></div>
+   <div class="card"><h3>🧠 Money Tricks</h3><div class="mu">${TRICKS.length} principles. Read one a day; each read pays XP.</div><button class="btn g full" style="margin-top:8px" onclick="gy.mode='tricks';render()">Open the deck</button></div>
+   <div class="card"><h3>🌌 Feel the scale</h3><div class="mu">$100T = 100,000 billion. Even $1 billion every single day takes about 274 years; $1 billion an hour takes 11.4 years. Only owning many streams at scale gets you there.<br>1 million seconds ≈ 11.6 days · 1 billion seconds ≈ 31.7 years · 1 trillion seconds ≈ 31,700 years.<br>$1M/day for a year is $365M. To reach $1T at that pace takes about 2,740 years.</div></div>`;return}
+  if(gy.mode==="tricks"){const unseen=TRICKS.map((t,i)=>i);m.innerHTML=`<div class="row sp"><h2 style="margin:0">Money Tricks</h2><button class="btn g sm" onclick="gy.mode='menu';render()">Back</button></div><div style="margin-top:10px"></div>`+
+   TRICKS.map((t,i)=>`<div class="card" onclick="trickRead(${i})"><h3>${S.gym.seen.includes(i)?"✅":"▫️"} ${t[0]}</h3><div class="mu" style="color:var(--tx)">${esc(t[1])}</div></div>`).join("");return}
+  if(gy.mode==="end"){m.innerHTML=`<div class="card"><h3>Round complete</h3><div class="big gold">${gy.sc}/10</div><p class="mu">Reward: ${fmt(gy.reward)} and XP.</p></div><button class="btn full" onclick="gy={mode:'menu'};render()">Done</button>`;return}
+  const q=gy.q;m.innerHTML=`<div class="row sp"><span class="chip">Q ${gy.n+1}/10</span><span class="chip">Score ${gy.sc}</span></div>
+   <div class="card" style="margin-top:10px"><p style="font-size:17px;margin-top:0">${esc(q.q)}</p>${q.opts.map((o,i)=>`<button class="opt ${gy.sel!==null?(Math.abs(o.v-q.ans)<1e-6*Math.abs(q.ans)?"ok":gy.sel===i?"no":""):""}" ${gy.sel!==null?"disabled":""} onclick="gAns(${i})">${o.t}</button>`).join("")}
+   ${gy.sel!==null?`<p class="mu">${esc(q.ex)}</p>`:""}</div>${gy.sel!==null?`<button class="btn full" onclick="gNext()">${gy.n>=9?"Finish":"Next"} →</button>`:""}`}
+function gAns(i){const q=gy.q,ok=Math.abs(q.opts[i].v-q.ans)<1e-6*Math.abs(q.ans);gy.sel=i;S.gym.ans++;if(ok){S.gym.ok++;gy.sc++}render()}
+function gNext(){gy.n++;if(gy.n>=10){S.gym.rounds++;S.gym.best=Math.max(S.gym.best,gy.sc);gy.reward=(100+ips()*30)*gy.sc/10;earn(gy.reward);addXp(gy.sc*3);gy.mode="end";save()}else{gy.q=genQ();gy.sel=null}render();topUI()}
+function trickRead(i){if(!S.gym.seen.includes(i)){S.gym.seen.push(i);addXp(10);toast("+10 XP");save();rGym($("#main"));topUI()}}
+
+/* ===================== LAB ===================== */
+let lab={v:"venture"};
+function rLab(m){
+  m.innerHTML=`<div class="tabs">${[["venture","🚀 Startup Sim"],["forge","💡 Idea Forge"],["unit","🧮 Unit Economics"]].map(x=>`<span class="chip ${lab.v===x[0]?"on":""}" onclick="lab.v='${x[0]}';render()">${x[1]}</span>`).join("")}</div><div id="lb"></div>`;
+  ({venture:rVenture,forge:rForge,unit:rUnit})[lab.v]($("#lb"))}
+/* --- startup sim --- */
+const VEV=[
+ {t:"A competitor launches a cheaper clone.",a:["Cut your price 20%",v=>{v.price=Math.round(v.price*.8)}],b:["Invest $5k to improve the product",v=>{v.cash-=5000;v.prod+=8}]},
+ {t:"A post about you goes viral: 40 free sign-ups.",a:["Spend $3k on support to keep them",v=>{v.cash-=3000;v.cust+=40}],b:["Ignore the surge",v=>{v.cust+=22}]},
+ {t:"Your lead engineer hints she may leave.",a:["Raise her pay (+$800 fixed cost)",v=>{v.fixed+=800}],b:["Let her go",v=>{v.prod-=8}]},
+ {t:"A large client wants 10 seats at a steep discount.",a:["Accept (+6 net customers)",v=>{v.cust+=6}],b:["Decline; stay focused",v=>{}]},
+ {t:"An investor offers $60k for 20% of the company.",a:["Take the money (keep 80%)",v=>{v.cash+=60000;v.eq*=.8}],b:["Decline; keep control",v=>{}]},
+ {t:"Your cloud bill spikes.",a:["Spend $2k to optimise (−$300/mo)",v=>{v.cash-=2000;v.fixed=Math.max(1500,v.fixed-300)}],b:["Ignore it (+$700/mo)",v=>{v.fixed+=700}]}];
+function newVenture(stakePct){const stake=Math.max(1,Math.floor(S.cash*stakePct)/100);S.cash-=stake;
+  S.lab.v={stake,m:1,cash:100000,cust:20,price:50,prod:20,fixed:3000,eq:1,mrr:[1000],log:[],ev:null,evd:false,done:null,pool:shuf(VEV.map((_,i)=>i)),churn:.1,cac:0,alloc:{p:3000,m:4000,t:1000}}}
+function ventureStep(v,al){
+  const spend=al.p+al.m+al.t;
+  v.prod=Math.max(0,Math.min(100,v.prod+(al.p/1500)*(1-v.prod/120)-1));
+  const cac=150*Math.pow(v.price/50,.6)*(1.5-v.prod/100);v.cac=cac;
+  const nw=al.m/cac+.05*v.cust*(v.prod/100);
+  const cap=20+al.t/25+ (v.cap||0);v.cap=(v.cap||0)+al.t/100;
+  let churn=Math.min(.2,Math.max(.02,.15-v.prod*.0012));if(v.cust>cap)churn+=Math.min(.1,.1*(v.cust-cap)/cap);
+  v.churn=churn;v.cust=v.cust*(1-churn)+nw;const mrr=v.cust*v.price;
+  v.cash+=mrr-v.fixed-spend;v.mrr.push(mrr);return v}
+function exitValue(v){const n=v.mrr.length,now=v.mrr[n-1],ago=v.mrr[Math.max(0,n-4)];const g=(now/Math.max(1,ago)-1)/3;
+  const mul=Math.min(15,Math.max(1,4+g*20-v.churn*20));return{val:(now*12*mul+Math.max(0,v.cash))*1,mul,g}}
+function rVenture(el){
+  const v=S.lab.v;
+  if(!v){el.innerHTML=`<div class="card"><h3>🚀 12-Month Startup Simulator</h3><div class="mu">Fund a start-up from your cash. You get $100k (scaled to your stake) and 12 months. Split spending across Product, Marketing and Team, choose a price, survive events. Running out of cash ends it. Exit value is based on growth and churn, not vanity.</div>
+   <div class="row" style="margin-top:10px">${[1,5,10,25].map(p=>`<button class="btn sm" onclick="newVenture(${p});render()" ${S.cash<2?"disabled":""}>Fund ${p}% (${fmt(Math.floor(S.cash*p)/100)})</button>`).join("")}</div></div>
+   <div class="mu">Past exits: ${S.lab.exits}</div>`;return}
+  if(v.done){const d=v.done;el.innerHTML=`<div class="card"><h3>${d.bust?"💥 Ran out of cash":"🏁 Exit after 12 months"}</h3><div class="big ${d.pay>=v.stake?"pos":"neg"}">${fmt(d.pay)}</div><div class="mu" style="text-align:center">from ${fmt(v.stake)} staked (${(d.pay/v.stake).toFixed(2)}×)</div>
+   ${d.bust?"":`<p class="mu">Valuation multiple ${d.mul.toFixed(1)}× ARR. Growth ${(d.g*100).toFixed(1)}%/mo, churn ${(v.churn*100).toFixed(1)}%/mo. Equity kept ${Math.round(v.eq*100)}%.</p>`}
+   <p class="mu">Lesson: ${d.bust?"Cash is oxygen. Watch runway and cut or raise before month 4 of trouble.":v.churn>.1?"High churn leaks value. Product quality and support slow it.":"Healthy churn and growth earn high multiples."}</p></div><button class="btn full" onclick="S.lab.v=null;render()">New venture</button>`;return}
+  const mrr=v.cust*v.price,burn=Math.max(1,v.fixed+v.alloc.p+v.alloc.m+v.alloc.t-mrr),ltv=(v.price*.8)/Math.max(.02,v.churn),cac=150*Math.pow(v.price/50,.6)*(1.5-v.prod/100);
+  if(v.ev===null||v.ev===undefined){if(!v.pool.length)v.pool=shuf(VEV.map((_,i)=>i));v.ev=v.pool.pop()}
+  const ev=VEV[v.ev];
+  el.innerHTML=`<div class="row sp"><b>Month ${v.m}/12</b><span class="chip">Stake ${fmt(v.stake)}</span></div>
+  <div class="grid2" style="margin:8px 0"><div class="kpi"><b class="${v.cash<20000?"neg":""}">${fmt(v.cash)}</b><span>Cash</span></div><div class="kpi"><b>${fmt(mrr)}</b><span>MRR</span></div>
+   <div class="kpi"><b>${Math.round(v.cust)}</b><span>Customers</span></div><div class="kpi"><b>${Math.round(v.prod)}</b><span>Product quality</span></div>
+   <div class="kpi"><b>${(v.churn*100).toFixed(1)}%</b><span>Monthly churn</span></div><div class="kpi"><b>${(ltv/cac).toFixed(1)}</b><span>LTV:CAC (target 3+)</span></div>
+   <div class="kpi"><b>${(v.cash/burn).toFixed(1)} mo</b><span>Runway at this spend</span></div><div class="kpi"><b>${fmt(cac)}</b><span>CAC</span></div></div>
+  <div class="card"><h3>Monthly budget</h3>${[["p","🛠 Product"],["m","📣 Marketing"],["t","🤝 Team & support"]].map(x=>`<div class="row sp"><span>${x[1]}</span><b id="v-${x[0]}">${fmt(v.alloc[x[0]])}</b></div><input type="range" min="0" max="8000" step="500" value="${v.alloc[x[0]]}" oninput="S.lab.v.alloc.${x[0]}=+this.value;$('#v-${x[0]}').textContent=fmt(+this.value)">`).join("")}
+   <div class="row sp" style="margin-top:8px"><span>💲 Price / customer / month</span><span>${[20,50,100,200].map(p=>`<span class="chip ${v.price===p?"on":""}" onclick="S.lab.v.price=${p};render()">$${p}</span>`).join(" ")}</span></div></div>
+  <div class="card"><b>⚡ Event:</b> ${ev.t}<button class="opt" onclick="vEv('a')">${ev.a[0]}</button><button class="opt" onclick="vEv('b')">${ev.b[0]}</button><div class="mu" style="margin-top:6px">${v.evd?"Choice made ✔":"Pick one before running the month (optional)."}</div></div>
+  ${v.log.length?`<div class="card mu">${v.log.slice(-3).map(esc).join("<br>")}</div>`:""}
+  <button class="btn full" onclick="vRun()">Run month ${v.m} →</button>`}
+function vEv(k){const v=S.lab.v;if(v.evd)return;VEV[v.ev][k][1](v);v.evd=true;v.log.push("Month "+v.m+": "+VEV[v.ev][k==="a"?"a":"b"][0]);render()}
+function vRun(){const v=S.lab.v;ventureStep(v,v.alloc);v.log.push("Month "+v.m+": MRR "+fmt(v.mrr[v.mrr.length-1])+", cash "+fmt(v.cash));
+  if(v.cash<0){v.done={bust:true,pay:0};S.risk.n+=0;addXp(10);save();render();topUI();return}
+  v.m++;v.ev=null;v.evd=false;
+  if(v.m>12){const x=exitValue(v);const pay=v.stake*(x.val*v.eq/100000);v.done={pay,mul:x.mul,g:x.g};S.cash+=pay;if(pay>v.stake){S.lab.exits++;S.lifetime+=pay-v.stake}addXp(40);save();topUI()}render()}
+/* --- idea forge --- */
+function rForge(el){
+  const day=today();if(S.lab.ideaDay!==day){S.lab.ideaDay=day;S.lab.ideaCount=0}
+  if(!lab.f)lab.f=rollIdea();
+  el.innerHTML=`<div class="card"><h3>💡 Idea Forge</h3><div class="mu">Creativity is a muscle. Combine a model, an industry, a pain and a technology. Write the sharpest one-line pitch you can. Daily goal: 3 ideas (${S.lab.ideaCount}/3).</div>
+   <div class="card" style="background:var(--card2);margin-top:10px"><b class="gold">${lab.f.model}</b> for <b>${lab.f.ind}</b> where the problem is that it <b>${lab.f.pain}</b>, using <b>${lab.f.tech}</b>.</div>
+   <textarea id="pitch" rows="3" placeholder="One-line pitch: who is the customer, what do you do, why will they pay?"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn sm" onclick="saveIdea()">Save idea (+10 XP)</button><button class="btn g sm" onclick="lab.f=rollIdea();render()">🎲 Re-roll</button></div></div>
+   <div class="card"><h3>Idea vault (${S.lab.ideas.length})</h3>${S.lab.ideas.slice(-6).reverse().map(i=>`<div class="mu" style="margin-bottom:6px">• ${esc(i)}</div>`).join("")||'<div class="mu">Nothing yet.</div>'}</div>`}
+function rollIdea(){return{model:pick(MODEL),ind:pick(IND),pain:pick(PAIN),tech:pick(TECH)}}
+function saveIdea(){const t=$("#pitch").value.trim();if(t.length<12){toast("Write a real one-liner first");return}
+  S.lab.ideas.push(t);S.lab.ideaCount++;addXp(10);if(S.lab.ideaCount===3){earn(200+ips()*60);toast("🎯 Daily idea goal reached!")}save();lab.f=rollIdea();render();topUI()}
+/* --- unit economics --- */
+function rUnit(el){
+  el.innerHTML=`<div class="card"><h3>🧮 Unit economics calculator</h3><div class="mu">Test a business idea before you build it.</div>
+  ${[["u1","Price per customer per month ($)",50],["u2","Gross margin (%)",80],["u3","Cost to acquire a customer, CAC ($)",300],["u4","Monthly churn (%)",5]].map(x=>`<div class="mu" style="margin-top:8px">${x[1]}</div><input type="number" id="${x[0]}" value="${x[2]}" oninput="unitCalc()">`).join("")}
+  <div class="grid2" style="margin-top:12px"><div class="kpi"><b id="uo1"></b><span>Lifetime value (LTV)</span></div><div class="kpi"><b id="uo2"></b><span>LTV : CAC</span></div><div class="kpi"><b id="uo3"></b><span>CAC payback</span></div><div class="kpi"><b id="uo4"></b><span>Avg customer lifetime</span></div></div>
+  <p id="uv" class="mu"></p></div>`;unitCalc()}
+function unitCalc(){const g=i=>parseFloat($("#"+i).value)||0,pr=g("u1"),mg=g("u2")/100,cac=g("u3"),ch=Math.max(.001,g("u4")/100),mm=pr*mg,ltv=mm/ch,r=cac?ltv/cac:0,pb=mm?cac/mm:0;
+  $("#uo1").textContent=fmt(ltv);$("#uo2").textContent=r.toFixed(1)+"×";$("#uo3").textContent=pb.toFixed(1)+" mo";$("#uo4").textContent=(1/ch).toFixed(1)+" mo";
+  $("#uv").innerHTML=r>=3&&pb<=12?'<span class="pos">Healthy: scalable if demand holds.</span>':r>=1?'<span class="gold">Marginal: improve churn, price or CAC before scaling.</span>':'<span class="neg">Losing money on every customer. Do not scale this.</span>'}
+
+/* ===================== TIME COMMAND ===================== */
+let tv="plan",selCat="deep",foc={end:0,min:25,on:false,mode:"work"};
+function day(){const k=today();if(!S.time.days[k])S.time.days[k]={plan:{},done:{},mits:[{t:"",d:false},{t:"",d:false},{t:"",d:false}],leaks:[],focus:0,closed:false,score:0};return S.time.days[k]}
+function score(d){const hrs=Object.keys(d.plan),alloc=hrs.length/24,work=hrs.filter(h=>d.plan[h]!=="sleep"),done=work.filter(h=>d.done[h]).length,ex=work.length?done/work.length:0;
+  const mits=d.mits.filter(x=>x.t.trim()),mf=mits.length?mits.filter(x=>x.d).length/mits.length:0;
+  const cnt=c=>hrs.filter(h=>d.plan[h]===c).length;let b=0;if(cnt("deep")>=2)b++;if(cnt("health")>=1)b++;if(cnt("pers")>=1)b++;if(cnt("sleep")>=7&&cnt("sleep")<=9)b++;
+  const lk=Math.max(0,10-2*d.leaks.length);
+  const parts={alloc:25*Math.min(1,alloc/.9),exec:35*ex,mit:20*mf,bal:10*b/4,leak:lk};
+  return{total:Math.round(Object.values(parts).reduce((a,x)=>a+x,0)),parts}}
+function rTime(m){
+  const d=day(),sc=score(d),hn=new Date().getHours();
+  m.innerHTML=`<div class="row sp"><h2 style="margin:0">Time Command</h2><span class="chip">🔥 ${timeStreak()}-day streak</span></div>
+  <p class="mu">Your 24 hours are your real currency. Plan every hour, execute, log leaks, close the day. Score feeds income (+1% per streak day, up to +50%).</p>
+  <div class="tabs">${[["plan","1 · Plan"],["run","2 · Execute"],["close","3 · Review"]].map(x=>`<span class="chip ${tv===x[0]?"on":""}" onclick="tv='${x[0]}';render()">${x[1]}</span>`).join("")}</div>
+  <div id="tb"></div>`;const el=$("#tb");
+  if(tv==="plan"){
+    el.innerHTML=`<div class="card"><h3>🎯 Top 3 priorities</h3><div class="mu">If only these get done, the day is a win. Do the hardest first.</div>
+     ${d.mits.map((x,i)=>`<div class="row" style="margin-top:6px"><input type="text" value="${esc(x.t)}" placeholder="Priority ${i+1}" oninput="day().mits[${i}].t=this.value;save()"></div>`).join("")}</div>
+     <div class="card"><h3>🗓 Time-block the day</h3><div class="mu">Pick a category, then tap hours. Empty hours become drift. Aim for 22+ allocated.</div>
+     <div class="row" style="flex-wrap:wrap;margin:8px 0">${Object.entries(CATS).map(([k,c])=>`<span class="chip ${selCat===k?"on":""}" onclick="selCat='${k}';render()">${c[0]} ${c[1]}</span>`).join("")}<span class="chip ${selCat==="x"?"on":""}" onclick="selCat='x';render()">⌫ Erase</span></div>
+     <div class="hrs">${hrGrid(d,hn,false)}</div>
+     <div class="row" style="margin-top:10px"><span class="mu">Templates:</span>${Object.keys(TEMPL).map(k=>`<button class="btn g sm" onclick="day().plan=Object.assign({},TEMPL['${k}']);save();render()">${k}</button>`).join("")}<button class="btn g sm" onclick="day().plan={};save();render()">Clear</button></div>
+     ${catSummary(d)}</div>`}
+  if(tv==="run"){
+    const cur=d.plan[hn],c=cur?CATS[cur]:null;
+    el.innerHTML=`<div class="card"><h3>▶ Right now (${String(hn).padStart(2,"0")}:00)</h3>${c?`<div class="big">${c[0]}</div><div style="text-align:center"><b>${c[1]}</b></div>`:`<div class="mu" style="text-align:center">Nothing planned for this hour. Plan it, or you are drifting.</div>`}
+     <div class="big gold" id="ft" style="margin-top:8px">${foc.on?"":"25:00"}</div>
+     <div class="row" style="justify-content:center"><button class="btn" onclick="focStart(25)">Focus 25</button><button class="btn g" onclick="focStart(50)">Focus 50</button><button class="btn g" onclick="focStop()">Stop</button></div>
+     <div class="mu" style="text-align:center;margin-top:6px">Focused today: <b>${d.focus} min</b>. Phone away, one task, no tabs.</div></div>
+     <div class="card"><h3>✅ Tap hours when completed</h3><div class="hrs">${hrGrid(d,hn,true)}</div></div>
+     <div class="card"><h3>✔ Priorities</h3>${d.mits.map((x,i)=>x.t.trim()?`<label class="row" style="margin:6px 0"><input type="checkbox" ${x.d?"checked":""} onchange="day().mits[${i}].d=this.checked;save()"> ${esc(x.t)}</label>`:"").join("")||'<div class="mu">Set priorities in Plan.</div>'}</div>
+     <div class="card"><h3>🕳 Time leak log</h3><div class="mu">Caught yourself drifting? Log it. Awareness shrinks leaks.</div><div class="row" style="flex-wrap:wrap;margin-top:6px">${LEAKS.map(l=>`<span class="chip" onclick="leak('${l}')">${l}</span>`).join("")}</div>
+     <div class="mu" style="margin-top:6px">Today: ${d.leaks.length} leak(s) ${d.leaks.length?"· "+esc(d.leaks.slice(-4).join(", ")):""}</div></div>`;focUI()}
+  if(tv==="close"){
+    const hist=Object.keys(S.time.days).sort().slice(-7).map(k=>[k,S.time.days[k]]);
+    el.innerHTML=`<div class="card"><h3>📊 Today’s discipline score</h3><div class="big ${sc.total>=70?"pos":sc.total>=40?"gold":"neg"}">${sc.total}/100</div>
+     ${[["Allocation (25)",sc.parts.alloc,25],["Execution (35)",sc.parts.exec,35],["Priorities (20)",sc.parts.mit,20],["Balance (10)",sc.parts.bal,10],["Few leaks (10)",sc.parts.leak,10]].map(x=>`<div class="row sp mu"><span>${x[0]}</span><span>${x[1].toFixed(0)}</span></div><div class="pill"><i style="width:${100*x[1]/x[2]}%"></i></div>`).join("")}
+     ${d.closed?`<p class="pos">Day closed. Score banked: ${d.score}.</p>`:`<button class="btn full" style="margin-top:12px" onclick="closeDay()">Close the day & bank reward</button>`}
+     <p class="mu">Shutdown ritual: review priorities, write tomorrow’s top 3, clear the desk, then switch off.</p></div>
+     <div class="card"><h3>Last 7 days</h3><div class="row" style="align-items:flex-end;height:80px">${hist.map(h=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(3,h[1].score*.7)}px;background:var(--grn);border-radius:4px"></div><div class="mu" style="font-size:10px">${h[0].slice(8)}</div></div>`).join("")||'<div class="mu">No history yet.</div>'}</div></div>
+     <div class="card"><h3>Rules of a good day</h3><div class="mu">1. Sleep 7–9h. 2. Hardest work first, in a 2–4h deep block. 3. Batch shallow tasks (email, admin). 4. Every hour has a purpose, including rest. 5. Protect health and people. 6. Review, then reset.</div></div>`}}
+function hrGrid(d,hn,run){let h="";for(let i=0;i<24;i++){const c=d.plan[i];h+=`<div class="hr ${i===hn?"now":""} ${run&&d.done[i]?"dn":""}" onclick="hrTap(${i},${run})" style="${c?"border-color:"+CATS[c][2]:""}"><b>${c?CATS[c][0]:"·"}</b>${String(i).padStart(2,"0")}</div>`}return h}
+function hrTap(i,run){const d=day();if(run){if(d.plan[i]&&d.plan[i]!=="sleep")d.done[i]=!d.done[i]}else{if(selCat==="x")delete d.plan[i];else d.plan[i]=selCat}save();render()}
+function catSummary(d){const c={};Object.values(d.plan).forEach(x=>c[x]=(c[x]||0)+1);const un=24-Object.keys(d.plan).length;
+  return`<div class="mu" style="margin-top:8px">${Object.entries(c).map(([k,v])=>CATS[k][0]+" "+v+"h").join(" · ")}${un?` · <span class="${un>2?"neg":""}">❓ ${un}h unallocated</span>`:""}</div>`}
+function leak(l){day().leaks.push(l);save();render()}
+function closeDay(){const d=day(),sc=score(d).total;d.score=sc;d.closed=true;const t=today();
+  const y=new Date(Date.now()-864e5),yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  if(sc>=50){S.time.streak=(S.time.lastClosed===yk||S.time.lastClosed===t)?S.time.streak+1:1;S.time.lastClosed=t}else S.time.streak=0;
+  const rw=(100+ips()*3600*.5)*sc/100;earn(rw);addXp(sc/2);save();toast(sc>=50?`🔥 Streak ${S.time.streak}. Reward ${fmt(rw)}`:`Score under 50 resets the streak. Reward ${fmt(rw)}`);render();topUI()}
+function focStart(min){foc={end:Date.now()+min*60000,min,on:true};save();focUI()}
+function focStop(){foc.on=false;focUI()}
+function focUI(){const e=$("#ft");if(!e)return;if(!foc.on){e.textContent="25:00";return}const s=Math.max(0,Math.round((foc.end-Date.now())/1000));e.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function focTick(){if(foc.on&&Date.now()>=foc.end){foc.on=false;const d=day();d.focus+=foc.min;addXp(foc.min/5);earn(50+ips()*foc.min*3);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast("✅ Focus session done: +"+foc.min+" min");save();if(tab==="time")render();topUI()}else if(tab==="time"&&tv==="run")focUI()}
+
+
+/* ===================== MIND ===================== */
+const MIND_DEF=["I create value for many people, and value creates wealth.","I own many streams of income.","I size my risks so I always survive to play again.","I handle large numbers with calm and clarity.","I use every hour on purpose."];
+const AMS=[{k:"br",t:"Breathe: box breathing 4-4-4-4 for 1 minute",timer:60},{k:"vi",t:"Read your vision aloud, slowly, with feeling",show:"v"},{k:"id",t:"Read your identity statements aloud",show:"i"},{k:"vz",t:"Visualise the PROCESS for 2 minutes: see yourself doing today’s hardest task and handling the obstacle",timer:120},{k:"wo",t:"WOOP: Wish, Outcome, Obstacle, Plan",inp:["Wish for today","Best outcome","Main obstacle","If the obstacle appears, then I will…"]},{k:"gr",t:"Gratitude: three specifics",inp:["Grateful for 1","Grateful for 2","Grateful for 3"]}];
+const PMS=[{k:"wn",t:"Three wins today",inp:["Win 1","Win 2","Win 3"]},{k:"ls",t:"One lesson and one fix",inp:["Lesson","Fix for tomorrow"]},{k:"rd",t:"Read vision and identity once more, slowly and relaxed",show:"b"},{k:"vz",t:"Relaxed visualisation (3 min): tomorrow’s first hour goes exactly to plan",timer:180},{k:"tt",t:"Set tomorrow’s top 3 in the Time tab"}];
+const BEL=[["Money is hard to make","Money is a by-product of value I create for many people."],["Rich people are greedy","Wealth is a tool. I decide what it does."],["I’m not a numbers person","Numbers are a skill. I train them daily."],["Risk is dangerous","Unsized risk is dangerous. Capped, calculated risk is how value is built."],["I need one job for security","Multiple income streams are security."],["Trillions are unimaginable","A trillion is a thousand billions. I can break any big number into steps."],["I don’t have time","I have 24 hours and I allocate them on purpose."],["Failure means I’m not good enough","Failure is data. I size bets so I survive and learn."],["I must do everything myself","I build systems and teams that earn without me."],["People like me can’t do this","Every founder began with missing skills and a first customer."]];
+let mv="ritual",mp="am",mt={on:false,end:0,len:0,k:""},ty={i:0};
+function mday(){const k=today();if(!S.mind.log[k])S.mind.log[k]={am:false,pm:false,c:{},t:{},reps:0};return S.mind.log[k]}
+function markMind(){const t=today();if(S.mind.last!==t){S.mind.streak=(S.mind.last===ydayKey())?S.mind.streak+1:1;S.mind.last=t}}
+function mlines(){const L=[];if(S.mind.vision.trim())L.push(S.mind.vision.trim());S.mind.ids.forEach(x=>{if(x.trim())L.push(x.trim())});return L.length?L:MIND_DEF}
+function rMind(m){
+  m.innerHTML=`<div class="row sp"><h2 style="margin:0">Mind Conditioning</h2><span class="chip">🧠 ${mindStreak()}-day streak</span></div>
+  <p class="mu">Your mission: $100T from <b>many</b> income streams. Repetition, emotion and action rewire habits and beliefs over weeks. Research on affirmations is mixed: they work best tied to your values and paired with concrete plans (WOOP, if-then), and can backfire if they feel false. So this trains belief <i>and</i> action. It is training, not magic. Daily streak adds up to +25% income.</p>
+  <div class="tabs">${[["ritual","☀️ Ritual"],["id","🪪 Identity"],["bel","🔁 Beliefs"],["type","⌨️ Reps"]].map(x=>`<span class="chip ${mv===x[0]?"on":""}" onclick="mv='${x[0]}';render()">${x[1]}</span>`).join("")}</div><div id="mb"></div>`;
+  ({ritual:mRitual,id:mId,bel:mBel,type:mType})[mv]($("#mb"))}
+function mRitual(el){const d=mday(),steps=mp==="am"?AMS:PMS,done=steps.every(s=>d.c[mp+s.k]);
+  el.innerHTML=`<div class="tabs"><span class="chip ${mp==="am"?"on":""}" onclick="mp='am';render()">Morning (10 min) ${d.am?"✅":""}</span><span class="chip ${mp==="pm"?"on":""}" onclick="mp='pm';render()">Night (8 min) ${d.pm?"✅":""}</span></div>
+  ${steps.map(s=>{const key=mp+s.k;return`<div class="card"><label class="row"><input type="checkbox" ${d.c[key]?"checked":""} onchange="mday().c['${key}']=this.checked;save();render()"><b>${s.t}</b></label>
+   ${s.show?`<div class="mu" style="margin-top:6px;color:var(--gold)">${showTxt(s.show)}</div>`:""}
+   ${s.timer?`<div class="row" style="margin-top:8px"><button class="btn g sm" onclick="mStart('${key}',${s.timer})">Start ${s.timer/60|0}:${String(s.timer%60).padStart(2,"0")}</button><b id="mt-${key}" class="gold"></b></div>`:""}
+   ${(s.inp||[]).map((p,i)=>`<input type="text" style="margin-top:6px" placeholder="${p}" value="${esc(d.t[key+i]||"")}" oninput="mday().t['${key+i}']=this.value;save()">`).join("")}</div>`}).join("")}
+  <button class="btn full" ${done&&!d[mp]?"":"disabled"} onclick="mDone()">${d[mp]?"Completed ✅":"Complete the ritual"}</button>`}
+function showTxt(k){const v=S.mind.vision.trim(),ids=S.mind.ids.filter(x=>x.trim()),L=ids.length?ids:MIND_DEF;const vv=v?esc(v):"Set your vision in the Identity tab.";return k==="v"?vv:k==="i"?L.map(esc).join("<br>"):vv+"<br>"+L.map(esc).join("<br>")}
+function mDone(){const d=mday();if(d[mp])return;d[mp]=true;markMind();addXp(25);const r=100+ips()*3600*.1;earn(r);save();toast("🧠 Ritual done. Streak "+mindStreak()+" · "+fmt(r));render();topUI()}
+function mStart(k,len){mt={on:true,end:Date.now()+len*1000,len,k};mindTick()}
+function mindTick(){if(!mt.on)return;const s=Math.max(0,Math.round((mt.end-Date.now())/1000)),e=document.getElementById("mt-"+mt.k);
+  if(e){const el=mt.len-s;e.textContent=(mt.k.endsWith("br")?["Inhale 4","Hold 4","Exhale 4","Hold 4"][Math.floor(el/4)%4]+" · ":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+  if(s<=0){mt.on=false;try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(x){}toast("⏱ Timer complete");if(e)e.textContent="done ✔"}}
+function mId(el){const M=S.mind;
+  el.innerHTML=`<div class="card"><h3>Your vision</h3><div class="mu">Why $100T? What will it let you build, fix or give? Write it in the present tense, with emotion.</div><textarea rows="4" placeholder="I am building…" oninput="S.mind.vision=this.value;save()">${esc(M.vision)}</textarea></div>
+  <div class="card"><h3>Identity statements</h3><div class="mu">Start with “I am the kind of person who…”. Make them true enough that you believe them, and stretching enough that you grow.</div>${M.ids.map((x,i)=>`<input type="text" style="margin-top:6px" placeholder="${esc(MIND_DEF[i])}" value="${esc(x)}" oninput="S.mind.ids[${i}]=this.value;save()">`).join("")}</div>
+  <div class="card"><h3>My real income streams plan</h3><div class="mu">Multiple streams are the rule. Name six you will build in real life (skills, freelance, product, investments, property, royalties…).</div>${M.streams.map((x,i)=>`<input type="text" style="margin-top:6px" placeholder="${STREAMS[Object.keys(STREAMS)[i]][1]} ${STREAMS[Object.keys(STREAMS)[i]][0]}: my version" value="${esc(x)}" oninput="S.mind.streams[${i}]=this.value;save()">`).join("")}</div>`}
+function mBel(el){el.innerHTML=`<div class="mu" style="margin-bottom:8px">Old beliefs run quietly. For each one: read the upgrade, then write real evidence that it is true. Evidence makes it believable.</div>`+BEL.map((b,i)=>{const e=S.mind.bel[i];return`<div class="card"><div class="mu" style="text-decoration:line-through">${b[0]}</div><b class="gold">${b[1]}</b>${e?`<div class="pos" style="margin-top:6px">✅ Locked in. Evidence: ${esc(e)}</div>`:`<textarea id="ev${i}" rows="2" style="margin-top:6px" placeholder="Evidence from my life or others that this is true…"></textarea><button class="btn sm" style="margin-top:6px" onclick="lockBel(${i})">Lock in (+15 XP)</button>`}</div>`}).join("")}
+function lockBel(i){const v=$("#ev"+i).value.trim();if(v.length<8){toast("Write real evidence first");return}S.mind.bel[i]=v;addXp(15);save();render();topUI()}
+const norm=x=>x.toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+function mType(el){const L=mlines(),cur=L[ty.i%L.length],d=mday();
+  el.innerHTML=`<div class="card"><h3>⌨️ Write it to own it</h3><div class="mu">Type the line exactly. Typing forces attention and slows you to feel each word. Reps today: <b>${d.reps}</b> · all time: <b>${S.mind.reps}</b></div>
+  <p style="font-size:17px;color:var(--gold)">${esc(cur)}</p><input type="text" id="tyin" autocomplete="off" placeholder="Type it here…" oninput="tyCheck()"></div>`}
+function tyCheck(){const L=mlines(),cur=L[ty.i%L.length],v=$("#tyin").value;if(norm(v)===norm(cur)&&norm(v).length>0){ty.i++;S.mind.reps++;mday().reps++;addXp(2);if(S.mind.reps%10===0){markMind();toast("🧠 10 reps! +XP")}save();render();topUI();const e=$("#tyin");if(e)e.focus()}}
+
+/* ===================== loop ===================== */
+let lt=Date.now(),sv=0;
+function tick(){const n=Date.now(),dt=Math.min(5,(n-lt)/1000);lt=n;const x=ips()*dt,r=S.reserve/100;S.cash+=x*(1-r);S.vault+=x*r;S.lifetime+=x;S.vault*=1+.02/3600*dt;
+  topUI();if(tab==="empire")empUI();focTick();mindTick();if(++sv%20===0){shockCheck();missionCheck()}if(sv%40===0)save()}
+function offline(){const dt=Math.min(8*3600,(Date.now()-S.last)/1000);if(dt>60&&ips()>0){const g=ips()*dt*(.5+pf("offline"));earn(g);modal(`<h2>Welcome back 👋</h2><p>Your empire earned <b class="gold">${fmt(g)}</b> while you were away (${Math.round(dt/60)} min at ${Math.round((.5+pf("offline"))*100)}% rate).</p><button class="btn full" onclick="closeModal()">Collect</button>`)}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else{lt=Date.now()}});
+window.addEventListener("pagehide",save);
+setTimeout(()=>{const e=document.getElementById("splash");if(e)e.classList.add("hide")},2800);setTimeout(()=>{const e=document.getElementById("splash");if(e)e.remove()},3600);
+buildNav();render();offline();setInterval(tick,250);
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
