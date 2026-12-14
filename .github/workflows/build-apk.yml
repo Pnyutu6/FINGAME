@@ -17,6 +17,26 @@ jobs:
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         continue-on-error: true
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Prepare project files (works even if some files were not uploaded)
+        run: |
+          set -e
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            if [ -f index.html ]; then cp index.html www/index.html
+            else echo "ERROR: index.html not found. Upload www/index.html to the repo." && exit 1; fi
+          fi
+          for f in manifest.webmanifest sw.js; do [ -f "$f" ] && [ ! -f "www/$f" ] && cp "$f" www/ || true; done
+          if [ ! -f package.json ]; then
+            cat > package.json <<'EOF'
+          {"name":"magnate-mind","version":"1.0.0","private":true,"author":"Peter Mbugua Nyutu","dependencies":{"@capacitor/android":"^6.2.0","@capacitor/core":"^6.2.0"},"devDependencies":{"@capacitor/assets":"^3.0.5","@capacitor/cli":"^6.2.0"}}
+          EOF
+          fi
+          if [ ! -f capacitor.config.json ]; then
+            cat > capacitor.config.json <<'EOF'
+          {"appId":"com.pnyutu.magnatemind","appName":"Magnate Mind","webDir":"www","backgroundColor":"#0b1220"}
+          EOF
+          fi
+          ls -la . www
       - name: Install dependencies
         run: npm install
       - name: Create Android project
